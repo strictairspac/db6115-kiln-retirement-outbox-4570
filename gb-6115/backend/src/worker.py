@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.config.resources import cache, engine
+from src.services import receipts
 from src.services.execution import JobFailure, fail, service_one
 
 logging.basicConfig(level=logging.INFO)
@@ -30,6 +31,11 @@ def work():
                 logger.exception("Execution %s failed", exc.run_id)
                 fail(exc)
                 continue
+            # Drive any pending receipt-index rebuild one chunk per idle loop.
+            try:
+                receipts.tick()
+            except SQLAlchemyError:
+                logger.exception("Receipt index rebuild chunk failed")
             cache.blpop("workbench:wake", timeout=1)
         except (RedisError, SQLAlchemyError):
             logger.exception("Worker connection unavailable")

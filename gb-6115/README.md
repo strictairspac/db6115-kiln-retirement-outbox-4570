@@ -43,6 +43,20 @@ docker compose up -d --build --wait
 
 选用「ovens-retirement-1124.json」对应的演示资料，保存一份复演资料，再以默认参数 12 提交。worker 保存结果摘要、业务明细和 SHA-256。复核员登录后在「证书回执」签署。
 
+## 炉号历次回执
+
+「证书回执」页可按炉号查询该炉体在所有批次中已签署的回执，同一台炉在不同批次里的退役证书会一起列出，并标明批次、交卷状态与签署人。
+
+回执索引由 `receipt_index_generations`（代次）、`receipt_index_runs`（已收录批次标记）、`receipt_index`（按炉号查询的明细）与 `receipt_index_pointer`（当前生效代次）四张表组成：
+
+- 重建总是新建一代，不动当前生效的那一代；补齐每批提交一次进度，中断后再次点击「重建回执索引」会从已完成的进度继续，重复处理同一批不会重复收录。
+- 补齐期间照常签字和查询：新签的回执照样立即进入当前索引，同时写入正在补齐的新代次。
+- 补齐完成后一次性切换指针，查询在同一语句内按当前代次取数，切换前后看到的都是完整快照，不会少一张或多一张。
+- 只有执行成功且已签署的批次才入索引；退役被撤销、没有证书的回执不会出现在查询结果里。早期批次补签后同样入索引。
+- 操作员在回执页手动切换，worker 也会在空闲时自动补齐并切换。
+
+接口：`GET /receipts?asset=OV-203` 按炉号查询，`GET /receipts/summary`、`GET /receipts/generations` 查看索引进度，`POST /receipts/rebuild`、`POST /receipts/rebuild/{id}/advance`、`POST /receipts/rebuild/{id}/activate`、`POST /receipts/rebuild/{id}/cancel` 操作重建。
+
 ## 开发说明
 
 | 部分 | 实现 |

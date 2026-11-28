@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from src.constants.job_state import JobState
 from src.models.reviews import reviews
-from . import audit, runs
+from . import audit, receipts, runs
 
 
 def get(db, run_id):
@@ -22,5 +22,8 @@ def sign(db, run_id, data, actor):
         db.execute(insert(reviews).values(run_id=run_id, note=data.note, actor=actor, created_at=int(time())))
     except IntegrityError as exc:
         raise HTTPException(409, "该批次已经签核") from exc
+    # Index in the same transaction: the receipt is searchable on commit and
+    # also lands in a rebuild generation that is still catching up.
+    receipts.append_signed(db, run_id)
     audit.record(db, "review", actor, "run", run_id)
     return get(db, run_id)

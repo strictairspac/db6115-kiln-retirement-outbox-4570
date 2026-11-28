@@ -96,6 +96,10 @@ td a[aria-current=true] { font-weight: 750; }
 .metrics div { border-top: .2rem solid var(--accent); background: var(--surface); padding: .78rem; min-width: 0; }
 .metrics dd { color: var(--accent); font: 700 1.55rem/1.25 var(--title-font); overflow-wrap: anywhere; }
 .evidence select { width: fit-content; max-width: 100%; }
+.receipt-lookup { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.receipt-lookup .field { flex: 1 1 16rem; }
+.receipt-lookup .feedback { width: 100%; }
+.button-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: .8rem; }
 .signature { border-left: .2rem solid var(--accent); padding-left: .85rem; }
 .signature p { margin: .35rem 0; overflow-wrap: anywhere; }
 @media (max-width: 1050px) {

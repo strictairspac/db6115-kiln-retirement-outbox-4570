@@ -10,6 +10,7 @@ from src.constants.roles import Role
 from src.domain.scenario import FIXTURES
 from src.models.cases import cases
 from src.models.users import users
+from src.services import receipts as receipts_indexing
 from src.utils.passwords import hash_password
 
 
@@ -24,6 +25,9 @@ def insert_new(db, table, key, values):
 def setup_schema():
     with engine.begin() as db:
         upgrade(db)
+    # Publish the baseline receipt index, including history signed before the
+    # index existed, so search works on the first request.
+    receipts_indexing.ensure_seed()
 
 
 def seed():
